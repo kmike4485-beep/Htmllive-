@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Windows 11 Mobile</title>
+<style>
+:root{--accent:#1676cf;--glass:rgba(245,249,255,.88);--ink:#15263b;--muted:#64758a;--line:rgba(25,55,90,.12);--shadow:0 18px 55px rgba(0,20,50,.24)}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);overflow:hidden;background:#092c59}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);box-shadow:0 2px 8px #18385a14}button:active{transform:scale(.98)}
+#desktop{height:100dvh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 72% 40%,#55c3f2 0,#1268b5 34%,#092d63 72%,#071b3c 100%)}
+#desktop:before{content:"";position:absolute;width:75vw;height:75vw;max-width:850px;max-height:850px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8ee8ffbb,#1678d355 45%,transparent 70%);filter:blur(22px);right:-18%;top:4%}
+#desktop:after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 38%,#a9e8ff22 48%,transparent 60%);pointer-events:none}
+.desktop-icons{position:relative;z-index:1;padding:22px;display:grid;grid-template-columns:repeat(2,82px);gap:14px;width:max-content}
+.dicon{width:78px;min-height:78px;color:white;text-align:center;text-shadow:0 1px 5px #00152c;font-size:12px;padding:7px;border-radius:12px;cursor:pointer}
+.dicon:hover{background:#ffffff25}.dicon span{display:block;font-size:29px;margin-bottom:5px}
+.taskbar{position:absolute;z-index:20;bottom:9px;left:50%;transform:translateX(-50%);width:min(96%,620px);height:60px;border:1px solid #ffffff8c;background:rgba(242,248,255,.84);backdrop-filter:blur(24px);border-radius:19px;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px;box-shadow:var(--shadow)}
+.taskbar button{height:44px;min-width:44px;background:transparent;font-size:21px;box-shadow:none}.taskbar button:hover{background:#dcecff}
+.clock{margin-left:auto;text-align:center;font-size:11px;padding:0 10px;white-space:nowrap}
+.window{position:absolute;z-index:5;left:50%;top:48%;transform:translate(-50%,-50%);width:min(94vw,760px);height:min(76dvh,650px);background:var(--glass);backdrop-filter:blur(28px);border:1px solid #ffffffb5;border-radius:18px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.winbar{height:48px;flex:none;display:flex;align-items:center;padding:0 12px;border-bottom:1px solid var(--line);gap:10px;background:#ffffff66;cursor:grab}
+.winbar strong{flex:1;font-size:14px}.winbar button{padding:5px 10px;background:transparent;box-shadow:none;font-size:18px}
+.winbody{padding:17px;overflow:auto;flex:1}.card{background:#ffffffc9;border:1px solid var(--line);border-radius:15px;padding:15px;margin:0 0 12px}.card h3{margin:0 0 6px;font-size:16px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}.tile{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;text-align:left;min-height:90px}.tile b{display:block;margin-top:8px}
+#start{display:none;position:absolute;z-index:30;bottom:78px;left:50%;transform:translateX(-50%);width:min(92vw,430px);max-height:70dvh;overflow:auto;background:rgba(245,249,255,.94);backdrop-filter:blur(30px);border:1px solid #fff;border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+#start.open{display:block}.startgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}.startapp{background:#fff;border-radius:13px;padding:12px 5px;text-align:center;font-size:12px}.startapp span{display:block;font-size:24px;margin-bottom:5px}
+input,textarea{width:100%;border:1px solid #cbd8e7;border-radius:11px;padding:11px;background:#fff;color:#17283d;outline-color:var(--accent);margin:5px 0 10px}textarea{min-height:260px;resize:vertical}
+.action{background:var(--accent);color:white}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+#toast{position:absolute;z-index:50;bottom:82px;left:50%;transform:translateX(-50%);background:#132d4d;color:white;border-radius:12px;padding:10px 16px;display:none}
+body.dark{--glass:rgba(25,38,56,.94);--ink:#f1f6fc;--muted:#b6c4d4;--line:#ffffff20}body.dark .card,body.dark .tile{background:#293b52;color:#f1f6fc}body.dark .winbar{background:#ffffff0c}body.dark input,body.dark textarea{background:#17283d;color:white;border-color:#52657b}body.dark #start{background:#1d3048;color:white}body.dark .startapp{background:#2c4059;color:white}
+@media(max-width:480px){.desktop-icons{grid-template-columns:repeat(2,72px);padding:12px}.window{height:78dvh}.taskbar{height:56px}.clock{font-size:10px;padding:0 4px}}
+</style></head>
+<body><main id="desktop">
+<div class="desktop-icons" id="icons"></div>
+<section id="start"><h2 style="margin:0">Start</h2><input id="appSearch" placeholder="Search apps" oninput="renderStart(this.value)"><div class="startgrid" id="startgrid"></div><div class="muted" style="margin-top:15px">Windows 11 Mobile • Web prototype</div></section>
+<div class="taskbar"><button title="Start" onclick="toggleStart()">⊞</button><button title="Files" onclick="openApp('Files')">📁</button><button title="Browser" onclick="openApp('Browser')">🌐</button><button title="Notepad" onclick="openApp('Notepad')">📝</button><button title="Games" onclick="openApp('Games')">🎮</button><div class="clock"><div id="time">--:--</div><div id="date"></div></div></div>
+<div id="toast"></div></main>
+<script>
+const apps=[['Files','📁'],['Browser','🌐'],['Notepad','📝'],['Terminal','⌨️'],['Games','🎮'],['Settings','⚙️'],['Calculator','🧮'],['Clock','🕒'],['About','ℹ️']];
+let windows=[],dark=false,notes='';
+const $=id=>document.getElementById(id);
+function clock(){let d=new Date();$('time').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString()}
+clock();setInterval(clock,1000);
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function renderIcons(){ $('icons').innerHTML=apps.slice(0,8).map(([n,i])=>`<div class="dicon" onclick="openApp('${n}')"><span>${i}</span>${n}</div>`).join('')}
+function toggleStart(){ $('start').classList.toggle('open');renderStart('')}
+function renderStart(q=''){ $('startgrid').innerHTML=apps.filter(a=>a[0].toLowerCase().includes(q.toLowerCase())).map(([n,i])=>`<div class="startapp" onclick="openApp('${n}')"><span>${i}</span>${n}</div>`).join('')}
+renderIcons();renderStart();
+function openApp(name){
+ $('start').classList.remove('open');
+ let old=$('win-'+name);if(old){old.style.zIndex=++z;return}
+ let w=document.createElement('section');w.className='window';w.id='win-'+name;w.style.zIndex=++z;
+ w.innerHTML=`<div class="winbar"><strong>${apps.find(a=>a[0]===name)?.[1]||'▢'} &nbsp;${name}</strong><button onclick="minimize('${name}')">—</button><button onclick="closeWin('${name}')">×</button></div><div class="winbody" id="body-${name}">${appContent(name)}</div>`;
+ $('desktop').appendChild(w);makeDraggable(w);if(name==='Browser')initBrowser();if(name==='Notepad')initNote();
+}
+let z=10;
+function closeWin(n){$('win-'+n)?.remove()}
+function minimize(n){$('win-'+n).style.display='none';toast(n+' minimized')}
+function makeDraggable(w){let bar=w.querySelector('.winbar'),sx=0,sy=0,ox=0,oy=0,drag=false;bar.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;drag=true;sx=e.clientX;sy=e.clientY;let r=w.getBoundingClientRect();ox=r.left;oy=r.top;bar.setPointerCapture(e.pointerId)});bar.addEventListener('pointermove',e=>{if(!drag)return;w.style.left=(ox+e.clientX-sx+w.offsetWidth/2)+'px';w.style.top=(oy+e.clientY-sy+w.offsetHeight/2)+'px';w.style.transform='translate(-50%,-50%)'});bar.addEventListener('pointerup',()=>drag=false)}
+function appContent(n){
+if(n==='Files')return `<div class="card"><h3>📁 File Explorer</h3><p class="muted">Use Android's browser or file picker to open files. This page can create and download text files.</p><button class="action" onclick="downloadText('New document.txt','')">＋ Create text file</button> <button onclick="document.getElementById('filePick').click()">Open file</button><input id="filePick" type="file" onchange="readPicked(this)" style="display:none"></div><div class="card"><h3>Quick access</h3><div class="grid"><button class="tile" onclick="toast('Downloads are managed by your browser')">⬇️<b>Downloads</b></button><button class="tile" onclick="toast('Choose Open file to browse device storage')">📄<b>Documents</b></button><button class="tile" onclick="toast('Choose Open file to browse pictures')">🖼️<b>Pictures</b></button></div></div><div id="fileinfo" class="muted"></div>`;
+if(n==='Browser')return `<div class="row"><input id="url" value="https://www.youtube.com" placeholder="Search or enter URL"><button class="action" onclick="navigate()">Go</button></div><div class="row"><button onclick="quickUrl('https://www.youtube.com')">YouTube</button><button onclick="quickUrl('https://www.google.com')">Google</button><button onclick="quickUrl('https://www.wikipedia.org')">Wikipedia</button></div><iframe id="webframe" title="Browser" src="https://www.youtube.com" style="width:100%;height:56vh;border:1px solid #ccd8e6;border-radius:12px;background:white"></iframe><p class="muted">Some sites, including YouTube, may block embedding. Use the Open in browser button if needed.</p><button onclick="externalUrl()">Open in browser ↗</button>`;
+if(n==='Notepad')return `<textarea id="noteText" placeholder="Start typing..."></textarea><div class="row"><button class="action" onclick="saveNote()">Save in this page</button><button onclick="exportNote()">Download .txt</button></div><p class="muted">Download saves a text file to your device. Page-only notes reset when the page is closed.</p>`;
+if(n==='Terminal')return `<div id="termout" style="background:#101923;color:#bfe2ff;padding:14px;border-radius:12px;font:13px monospace;min-height:220px;white-space:pre-wrap">Windows Mobile Terminal\\nType help for available commands.\\n</div><input id="termcmd" placeholder="Enter command" onkeydown="if(event.key==='Enter')runCmd()"><button class="action" onclick="runCmd()">Run command</button><p class="muted">Demo terminal only. It does not execute operating-system shell commands.</p>`;
+if(n==='Games')return `<div class="grid"><button class="tile" onclick="gameTap()">👆<b>Quick Tap</b><small>Tap counter</small></button><button class="tile" onclick="gameGuess()">🔢<b>Guess Number</b><small>1 to 20</small></button><button class="tile" onclick="game2048()">🟦<b>Tile Merge</b><small>Simple 2048-style demo</small></button></div><div id="gamearea" class="card">Choose a game to play.</div>`;
+if(n==='Settings')return `<div class="card"><h3>Personalization</h3><p class="muted">Change the interface appearance.</p><button class="action" onclick="toggleTheme()">Toggle light / dark mode</button></div><div class="card"><h3>System</h3><p>Prototype version: 1.0</p><p class="muted">This is a browser-based desktop simulation, not a replacement Android operating system.</p></div>`;
+if(n==='Calculator')return `<input id="calcA" type="number" placeholder="First number"><input id="calcB" type="number" placeholder="Second number"><div class="row">${['+','−','×','÷'].map(x=>`<button onclick="calculate('${x}')">${x}</button>`).join('')}</div><h2 id="calcResult">Result: —</h2>`;
+if(n==='Clock')return `<div class="card"><h1 id="bigclock"></h1><p>${new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p></div><button onclick="toast('Timer feature coming in a future build')">Timer</button>`;
+return `<div class="card"><h2>Windows 11 Mobile</h2><p>A Windows-inspired desktop experience designed for a phone.</p><p class="muted">Runs as a single HTML file. For native Android file access and true app integration, it would need an Android application wrapper.</p></div>`;
+}
+function initBrowser(){}
+function navigate(){let v=$('url').value.trim();if(!/^https?:\\/\\//i.test(v))v='https://www.google.com/search?q='+encodeURIComponent(v);$('webframe').src=v}
+function quickUrl(u){$('url').value=u;navigate()}
+function externalUrl(){let v=$('url').value;window.open(v,'_blank','noopener')}
+function initNote(){$('noteText').value=notes}
+function saveNote(){notes=$('noteText').value;toast('Saved for this page session')}
+function exportNote(){downloadText('Note.txt',$('noteText').value)}
+function downloadText(name,content){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'text/plain'}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function readPicked(input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{$('fileinfo').textContent='Selected: '+f.name+' — '+String(r.result).slice(0,500)};r.readAsText(f)}
+function runCmd(){let c=$('termcmd').value.trim().toLowerCase(),o=$('termout'),r={help:'help, date, whoami, ls, clear, about',date:new Date().toString(),whoami:'web-user (browser sandbox)',ls:'Documents/   Downloads/   Pictures/   Music/',about:'Safe demo terminal; no shell execution.'}[c];if(c==='clear')o.textContent='';else o.textContent+='\\n$ '+c+'\\n'+(r||'Command not found. Type help.')+'\\n';$('termcmd').value=''}
+function toggleTheme(){dark=!dark;document.body.classList.toggle('dark',dark);toast(dark?'Dark mode on':'Light mode on')}
+let taps=0,answer=1+Math.floor(Math.random()*20);
+function gameTap(){$('gamearea').innerHTML=`<h3>Quick Tap</h3><h1 id="tapcount">0</h1><button class="action" onclick="taps++;document.getElementById('tapcount').textContent=taps">TAP!</button><button onclick="taps=0;document.getElementById('tapcount').textContent=0">Reset</button>`;taps=0}
+function gameGuess(){$('gamearea').innerHTML=`<h3>Guess the number</h3><p>Pick a number from 1 to 20.</p><input id="guess" type="number" min="1" max="20"><button class="action" onclick="let n=Number(document.getElementById('guess').value);document.getElementById('guesshint').textContent=n===answer?'Correct! New number generated.':n<answer?'Too low. Try again.':'Too high. Try again.';if(n===answer)answer=1+Math.floor(Math.random()*20)">Check</button><p id="guesshint"></p>`}
+function game2048(){let b=Array(16).fill(0);b[Math.floor(Math.random()*16)]=2;$('gamearea').innerHTML='<h3>Tile Merge</h3><p class="muted">Tap an occupied tile to double it in this simplified demo.</p><div id="board" class="grid" style="grid-template-columns:repeat(4,1fr)"></div>';function draw(){$('board').innerHTML=b.map((v,i)=>`<button style="min-height:55px;text-align:center;font-weight:bold" onclick="mergeTile(${i})">${v||''}</button>`).join('')}window.mergeTile=i=>{if(!b[i])b[i]=2;else b[i]*=2;draw()};draw()}
+function calculate(op){let a=Number($('calcA').value),b=Number($('calcB').value),v=op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:(b===0?'Cannot divide by zero':a/b);$('calcResult').textContent='Result: '+v}
+</script></body></html>
